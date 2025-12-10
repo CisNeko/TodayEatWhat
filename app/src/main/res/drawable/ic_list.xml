@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="35dp"
+    android:height="40dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Clipboard backing (rounded rect) -->
+    <path
+        android:name="clipboard_back"
+        android:fillColor="#F1F8E9"
+        android:strokeColor="#8BC34A"
+        android:strokeWidth="0.6"
+        android:pathData="M5,3
+        h14
+        a2,2 0 0 1 2,2
+        v14
+        a2,2 0 0 1 -2,2
+        H5
+        a2,2 0 0 1 -2,-2
+        V5
+        a2,2 0 0 1 2,-2
+        z"/>
+
+    <!-- Top clip -->
+    <path
+        android:name="clip"
+        android:fillColor="#8BC34A"
+        android:pathData="M9,2
+                          h6
+                          a1,1 0 0 1 1,1
+                          v1
+                          H8
+                          V3
+                          a1,1 0 0 1 1,-1
+                          z"/>
+
+    <!-- Paper sheet inset -->
+    <path
+        android:name="paper"
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#E0E0E0"
+        android:strokeWidth="0.6"
+        android:pathData="M6.2,5.6
+                          h11.6
+                          c0.3,0 0.6,0.25 0.6,0.55
+                          v11.7
+                          c0,0.3 -0.28,0.55 -0.6,0.55
+                          H6.2
+                          c-0.32,0 -0.6,-0.25 -0.6,-0.55
+                          V6.15
+                          c0,-0.3 0.28,-0.55 0.6,-0.55
+                          z"/>
+
+    <!-- Ruled lines on paper -->
+    <path
+        android:name="line1"
+        android:fillColor="#BDBDBD"
+        android:pathData="M8,8.2 h8 v0.9 h-8 z" />
+    <path
+        android:name="line2"
+        android:fillColor="#BDBDBD"
+        android:pathData="M8,11.2 h8 v0.9 h-8 z" />
+    <path
+        android:name="line3"
+        android:fillColor="#BDBDBD"
+        android:pathData="M8,14.2 h8 v0.9 h-8 z" />
+
+    <!-- Left-side checkbox marks (small circles) -->
+    <path
+        android:name="check_dot1"
+        android:fillColor="#8BC34A"
+        android:pathData="M7,8.7
+                          a0.45,0.45 0 1,0 0.001,0" />
+    <path
+        android:name="check_dot2"
+        android:fillColor="#8BC34A"
+        android:pathData="M7,11.7
+                          a0.45,0.45 0 1,0 0.001,0" />
+    <path
+        android:name="check_dot3"
+        android:fillColor="#8BC34A"
+        android:pathData="M7,14.7
+                          a0.45,0.45 0 1,0 0.001,0" />
+
+    <!-- Right-side small checkmarks (decorative) -->
+    <path
+        android:name="check_mark1"
+        android:fillColor="#4CAF50"
+        android:pathData="M9.8,8.6 l0.6,0.6 l1.2,-1.2 l0.5,0.5 l-1.7,1.7 l-1,-1 z" />
+    <path
+        android:name="check_mark2"
+        android:fillColor="#4CAF50"
+        android:pathData="M9.8,11.6 l0.6,0.6 l1.2,-1.2 l0.5,0.5 l-1.7,1.7 l-1,-1 z" />
+
+</vector>

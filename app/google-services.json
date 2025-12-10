@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "615737554026",
+    "project_id": "todayeatwhat-fee5a",
+    "storage_bucket": "todayeatwhat-fee5a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:615737554026:android:adef2bc2d33889d043c613",
+        "android_client_info": {
+          "package_name": "com.example.todayeatwhat"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBGwwrl8Y753M0OCqDa1LJJZTvkN-v31wE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

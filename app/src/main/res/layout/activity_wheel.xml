@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:gravity="center"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- 🔙 Top bar with back button (fixed at top) -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="#FFFFFF"
+        android:padding="8dp"
+        android:elevation="4dp">
+
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_back"
+            android:contentDescription="Back"/>
+
+        <!-- 顶部标题，带背景色 -->
+        <TextView
+            android:id="@+id/tv_SpinWheel"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="@string/wheel_name"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </RelativeLayout>
+
+    <!-- 转盘区域 -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="12dp">
+
+        <!-- 转盘 -->
+        <com.example.todayeatwhat.LuckyWheelView
+            android:id="@+id/luckyWheel"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- 固定箭头（放在右边中间） -->
+        <ImageView
+            android:id="@+id/ivPointer"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center_vertical|end"
+            android:layout_marginEnd="0dp"
+            android:src="@drawable/ic_arrow_right" />
+    </FrameLayout>
+
+    <!-- 食物输入 -->
+    <EditText
+        android:id="@+id/edtFood"
+        android:hint="@string/must_enter_wheel_item"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:inputType="textMultiLine"
+        android:gravity="top|start"
+        android:scrollbars="vertical"
+        android:background="@drawable/edt_border"
+        android:padding="12dp"
+        android:layout_marginTop="8dp"
+        android:overScrollMode="always" />
+
+    <Button
+        android:id="@+id/btnSpin"
+        android:text="@string/bt_spin"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:backgroundTint="@color/purple_500"/>
+
+</LinearLayout>

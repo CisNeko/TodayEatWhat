@@ -1,0 +1,107 @@
+plugins {
+    id 'com.android.application'
+    // Add the Google services Gradle plugin
+    id 'com.google.gms.google-services' // Required for Firebase services
+}
+
+android {
+    namespace 'com.example.todayeatwhat'
+    compileSdk 34
+
+    packagingOptions {
+
+        exclude("META-INF/DEPENDENCIES")
+
+    }
+
+    defaultConfig {
+        applicationId "com.example.todayeatwhat"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    buildFeatures {
+
+        viewBinding true
+
+    }
+}
+
+dependencies {
+
+    implementation 'com.google.firebase:firebase-storage:20.0.1'
+    // Import the Firebase BoM
+    implementation platform('com.google.firebase:firebase-bom:33.2.0')
+
+    implementation 'com.github.bumptech.glide:glide:4.15.1'
+    implementation 'com.google.firebase:firebase-messaging:24.0.1'// Add Glide dependency
+    annotationProcessor 'com.github.bumptech.glide:compiler:4.15.1'
+
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
+
+    implementation 'com.google.auth:google-auth-library-oauth2-http:1.19.0'
+
+    // Firebase
+    implementation 'com.google.firebase:firebase-analytics'
+    implementation 'com.google.firebase:firebase-auth' // Authentication
+    implementation 'com.google.firebase:firebase-firestore' // Firestore Database
+
+    // Optionally, add other Firebase services if needed, like Cloud Storage, etc.
+
+    implementation 'com.vanniktech:android-image-cropper:4.6.0'
+    implementation 'com.github.bumptech.glide:glide:4.15.1'
+    annotationProcessor 'com.github.bumptech.glide:compiler:4.15.1'
+
+    // Scalable Size Unit (Support for different screen size)
+    implementation 'com.intuit.sdp:sdp-android:1.0.6'
+    implementation 'com.intuit.sdp:sdp-android:1.0.6'
+
+    // Rounded ImageView
+    implementation'com.makeramen:roundedimageview:2.3.0'
+
+    // MultiDex
+    implementation 'androidx.multidex:multidex:2.0.1'
+
+    // Retrofit
+    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+    implementation 'com.squareup.retrofit2:converter-scalars:2.9.0'
+
+    implementation "io.github.jan-tennert.supabase:gotrue-kt:2.4.2"    // Auth
+    implementation "io.github.jan-tennert.supabase:postgrest-kt:2.4.2" // Database
+    implementation "io.github.jan-tennert.supabase:storage-kt:2.4.2"   // Storage
+
+    implementation 'com.github.ybq:Android-SpinKit:1.4.0'   //loading spinner
+
+    // ✅ Ktor 网络客户端
+    implementation "io.ktor:ktor-client-android:2.3.4"
+
+    // 测试依赖
+    testImplementation "junit:junit:4.13.2"
+    androidTestImplementation "androidx.test.ext:junit:1.1.5"
+    androidTestImplementation "androidx.test.espresso:espresso-core:3.5.1"
+
+
+}
+
+// Apply the Google services plugin to enable Firebase
+apply plugin: 'com.google.gms.google-services'

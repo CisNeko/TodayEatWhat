@@ -1,0 +1,144 @@
+<resources>
+    <!-- App name -->
+    <string name="app_name">今天吃什么</string>
+
+    <!-- MainActivity -->
+    <string name="main_name">🍳 食谱助手</string>
+    <string name="notice_not_logged_in">❌ 未登录，无法获取冰箱信息</string>
+    <string name="notice_expiring">以下食材快过期了，请尽快使用: </string>
+    <string name="notice_fresh">✅ 冰箱里的食材都很新鲜~</string>
+
+    <string name="view_recipe">查看食谱</string>
+    <string name="add_recipe">添加食谱</string>
+    <string name="meal_plan">一周餐单</string>
+    <string name="spin_wheel">幸运转盘</string>
+
+    <!-- Recipe -->
+    <string name="tv_no_ingredients">无食材信息</string>
+    <string name="tv_no_recipe">无食谱信息</string>
+    <string name="tv_delete_recipe">删除食谱</string>
+    <string name="cfm_delete_recipe">确定要删除 </string>
+    <string name="enter_recipe_name">请输入食谱名称</string>
+    <string name="enter_ingredients">请输入食材</string>
+    <string name="enter_steps">请输入制作步骤</string>
+    <string name="recipe_saved">食谱已保存</string>
+    <string name="recipe_pic">选择图片</string>
+    <string name="bt_cook">我要煮</string>
+
+    <string name="item_not_found">找不到食材</string>
+    <string name="no_ingredient_in_fridge">冰箱里没有 %1$s。要加入冰箱吗?</string>
+
+
+    <!-- Fridge -->
+    <string name="fridge_name">我的冰箱</string>
+    <string name="item_frozen">冷冻层</string>
+    <string name="item_refrigerated">冷藏层</string>
+    <string name="item_dry">干燥层</string>
+    <string name="item_needBuy">需买清单</string>
+
+    <string name="item_chg">修改</string>
+    <string name="item_delete">删除</string>
+    <string name="item_buy">已买</string>
+    <string name="item_need_buy">需买</string>
+    <string name="item_usedUp">用完</string>
+
+    <string name="item_add">添加食材</string>
+    <string name="item_edit">修改食材</string>
+    <string name="item_name">食材名称</string>
+    <string name="item_price">价格 (可选)</string>
+    <string name="item_bbd">保质期: </string>
+    <string name="item_purchase">购买日期</string>
+    <string name="item_section">选择存放位置</string>
+
+    <string name="grocery_list">购买清单</string>
+
+    <!-- Meal Plan -->
+    <string name="meal_plan_name">一周餐单</string>
+    <string name="Monday">星期一</string>
+    <string name="Tuesday">星期二</string>
+    <string name="Wednesday">星期三</string>
+    <string name="Thursday">星期四</string>
+    <string name="Friday">星期五</string>
+    <string name="Saturday">星期六</string>
+    <string name="Sunday">星期日</string>
+
+    <string name="tv_choose_a_day">选择一天来安排这道菜</string>
+    <string name="manual_input">手动输入</string>
+    <string name="manual_plan">自定义餐单</string>
+    <string name="meal_plan_update_success">每周餐单已自动刷新</string>
+    <string name="meal_plan_update_failed">餐单刷新失败: %1$s</string>
+
+    <!-- Spin Wheel -->
+    <string name="wheel_name">幸运大转盘</string>
+    <string name="must_enter_wheel_item">请输入至少一个食物选项</string>
+    <string name="must_choose_wheel_item">请至少输入一个有效选项</string>
+    <string name="bt_spin">开始</string>
+    <string name="spin_title">转盘结果</string>
+    <string name="tv_spin_result">今天吃</string>
+    <string name="bt_spin_result">确定</string>
+
+    <!-- ProfileActivity -->
+    <string name="profile_title">👤 我的资料</string>
+    <string name="email_label">邮箱: </string>
+    <string name="password_label">密码:</string>
+    <string name="settings_title">⚙️ 设置</string>
+    <string name="language_label">语言:</string>
+    <string-array name="language_options">
+        <item>English</item>
+        <item>中文</item>
+    </string-array>
+    <string name="chg_pass">🔑 修改密码</string>
+    <string name="logout">🚪 退出登录</string>
+    <string name="password_reset_sent">重置邮件已发送至: %1$s</string>
+    <string name="password_reset_failed">重置密码失败: %1$s</string>
+    user_email_not_found
+
+    <!-- Login -->
+    <string name="login_name">🍳 登录 / 注册</string>
+    <string name="enter_email_to_reset">请输入邮箱以重置密码</string>
+    <string name="email_success">重置密码邮件已发送，请检查邮箱</string>
+    <string name="email_failed">发送失败: %1$s</string>
+    <string name="login_success">登录成功</string>
+    <string name="login_failed_no_user">用户不存在</string>
+    <string name="register_success">注册成功</string>
+    <string name="register_failed">注册失败: %1$s</string>
+    <string name="enter_email">请输入邮箱</string>
+    <string name="enter_password">请输入密码</string>
+    <string name="password_text">密码至少 6 位</string>
+    <string name="forget_password">忘记密码？</string>
+    <string name="bt_login">登入</string>
+    <string name="bt_register">注册</string>
+    <string name="guest_login">隐身登入</string>
+
+
+    <!-- General -->
+    <string name="bt_next">下一步</string>
+    <string name="bt_yes">是</string>
+    <string name="bt_no">否</string>
+    <string name="bt_confirm">确定</string>
+    <string name="bt_save">保存</string>
+    <string name="bt_add">添加</string>
+    <string name="bt_edit">更改</string>
+    <string name="bt_renew">更新</string>
+    <string name="bt_delete">删除</string>
+    <string name="bt_cancel">取消</string>
+    <string name="bt_back">返回</string>
+
+    <string name="please_login_first">请先登录</string>
+    <string name="recipe">食谱</string>
+    <string name="ingredients">食材</string>
+    <string name="step">步骤</string>
+
+    <string name="save_success">保存成功</string>
+    <string name="delete_success">删除成功</string>
+
+    <string name="save_failed">保存失败: %1$s</string>
+    <string name="load_failed">加载失败: %1$s</string>
+    <string name="search_failed">查询失败: %1$s</string>
+    <string name="delete_failed">删除失败: %1$s</string>
+
+
+
+
+
+</resources>
