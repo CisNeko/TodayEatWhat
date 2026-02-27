@@ -6,7 +6,6 @@
     android:background="#F5F5F5">
 
     <!-- 顶部横幅 -->
-    <!-- 顶部横幅 -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/banner"
         android:layout_width="0dp"

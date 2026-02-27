@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.text.Html;
 import android.text.TextUtils;
 import android.util.Log;
+import android.view.View;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -32,23 +33,22 @@ public class ViewRecipeActivity extends AppCompatActivity {
 
     private RecyclerView recyclerView;
     private RecipeAdapter adapter;
-    private List<RecipeModel> recipeList;
-    private List<RecipeModel> filteredList;
+    private List<RecipeModel> recipeList, filteredList;
     private FirebaseFirestore db;
-    private SearchView searchView;
-    private TextView tvEmpty; // ✅ TextView for "No Recipe Found"
+    private TextView tvEmpty;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_view_recipe);
 
+        // 1. Initialize Views
         recyclerView = findViewById(R.id.recyclerViewRecipes);
+        tvEmpty = findViewById(R.id.tvEmpty);
+        SearchView searchView = findViewById(R.id.searchView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        searchView = findViewById(R.id.searchView);
-        tvEmpty = findViewById(R.id.tvEmpty); // Make sure you add this TextView in your XML
-
+        // 2. Setup Adapter
         recipeList = new ArrayList<>();
         filteredList = new ArrayList<>();
         adapter = new RecipeAdapter(this, filteredList);
@@ -56,233 +56,143 @@ public class ViewRecipeActivity extends AppCompatActivity {
 
         db = FirebaseFirestore.getInstance();
 
+        // 3. Logic for Guest vs User
         SharedPreferences prefs = getSharedPreferences("user_session", MODE_PRIVATE);
-        boolean isGuest = prefs.getBoolean("isGuest", false);
-
-        if (isGuest) {
-            // ✅ Guest mode — skip Firebase
+        if (prefs.getBoolean("isGuest", false)) {
             showEmptyMessage();
         } else {
-            // ✅ Logged-in user — load recipes from Firebase
             loadRecipes();
         }
 
-        ImageButton btnBack = findViewById(R.id.btnBack);
-        btnBack.setOnClickListener(v -> {
-            Intent intent = new Intent(ViewRecipeActivity.this, MainActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(intent);
-            finish();
-        });
+        // 4. Click Listeners
+        setupListeners(searchView);
+    }
 
-        adapter.setOnCookClickListener(recipe -> {
-            String[] days = {
-                    getString(R.string.Monday),
-                    getString(R.string.Tuesday),
-                    getString(R.string.Wednesday),
-                    getString(R.string.Thursday),
-                    getString(R.string.Friday),
-                    getString(R.string.Saturday),
-                    getString(R.string.Sunday)
-            };
+    private void setupListeners(SearchView searchView) {
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
 
-            new AlertDialog.Builder(this)
-                    .setTitle(getString(R.string.tv_choose_a_day))
-                    .setItems(days, (dialog, which) -> {
-                        String selectedDay = days[which];
-                        addToMealPlan(recipe, selectedDay);
-                    })
-                    .show();
-        });
+        tvEmpty.setOnClickListener(v ->
+                startActivity(new Intent(this, AddRecipeActivity.class)));
 
-        // 🔍 Search functionality
+        adapter.setOnCookClickListener(recipe -> showDayPickerDialog(recipe));
+
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
-            public boolean onQueryTextSubmit(String query) {
-                filter(query);
-                return true;
-            }
-
+            public boolean onQueryTextSubmit(String query) { filter(query); return true; }
             @Override
-            public boolean onQueryTextChange(String newText) {
-                filter(newText);
-                return true;
-            }
-        });
-
-        // ✅ If user clicks “No Recipe Found” → go add recipe
-        tvEmpty.setOnClickListener(v -> {
-            startActivity(new Intent(ViewRecipeActivity.this, AddRecipeActivity.class));
+            public boolean onQueryTextChange(String newText) { filter(newText); return true; }
         });
     }
 
-    /** Load user recipes from Firebase */
     private void loadRecipes() {
-        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
-            showEmptyMessage();
-            return;
-        }
+        String uid = FirebaseAuth.getInstance().getUid();
+        if (uid == null) { showEmptyMessage(); return; }
 
-        String currentUserId = FirebaseAuth.getInstance().getCurrentUser().getUid();
-
-        db.collection("recipes")
-                .whereEqualTo("userId", currentUserId)
-                .get()
+        db.collection("recipes").whereEqualTo("userId", uid).get()
                 .addOnSuccessListener(querySnapshot -> {
                     recipeList.clear();
                     for (QueryDocumentSnapshot doc : querySnapshot) {
-                        String id = doc.getId();
-                        String name = doc.getString("Name");
-                        List<String> ingredients = (List<String>) doc.get("Ingredients");
-                        String steps = doc.getString("Steps");
-                        String imageUrl = doc.getString("ImageUrl");
-
-                        recipeList.add(new RecipeModel(id, name, ingredients, steps, imageUrl));
+                        recipeList.add(new RecipeModel(
+                                doc.getId(),
+                                doc.getString("Name"),
+                                (List<String>) doc.get("Ingredients"),
+                                doc.getString("Steps"),
+                                doc.getString("ImageUrl") // Local filename
+                        ));
                     }
 
-                    Collections.sort(recipeList, (r1, r2) -> {
-                        String n1 = r1.getName() != null ? r1.getName() : "";
-                        String n2 = r2.getName() != null ? r2.getName() : "";
-                        return n1.compareToIgnoreCase(n2);
-                    });
+                    Collections.sort(recipeList, (r1, r2) ->
+                            r1.getName().compareToIgnoreCase(r2.getName()));
 
-                    filteredList.clear();
-                    filteredList.addAll(recipeList);
-                    adapter.notifyDataSetChanged();
-
-                    if (filteredList.isEmpty()) {
-                        showEmptyMessage();
-                    } else {
-                        tvEmpty.setVisibility(TextView.GONE);
-                    }
+                    updateList(recipeList);
                 })
-                .addOnFailureListener(e -> {
-                    Log.e("ViewRecipeActivity", getString(R.string.load_failed, e.getMessage()), e);
-                    showEmptyMessage();
-                });
+                .addOnFailureListener(e -> showEmptyMessage());
     }
 
-    /** Filter recipes locally */
     private void filter(String text) {
-        if (text == null) text = "";
-
         List<RecipeModel> temp = new ArrayList<>();
-        for (RecipeModel recipe : recipeList) {
-            String name = recipe.getName() != null ? recipe.getName() : "";
-            String ingredientsText = recipe.getIngredients() != null
-                    ? TextUtils.join(",", recipe.getIngredients())
-                    : "";
-            String steps = recipe.getSteps() != null ? recipe.getSteps() : "";
-
-            if (name.toLowerCase().contains(text.toLowerCase()) ||
-                    ingredientsText.toLowerCase().contains(text.toLowerCase()) ||
-                    steps.toLowerCase().contains(text.toLowerCase())) {
-                temp.add(recipe);
-            }
+        for (RecipeModel r : recipeList) {
+            String content = (r.getName() + r.getSteps() + r.getIngredients()).toLowerCase();
+            if (content.contains(text.toLowerCase())) temp.add(r);
         }
+        updateList(temp);
+    }
+
+    private void updateList(List<RecipeModel> newList) {
         filteredList.clear();
-        filteredList.addAll(temp);
+        filteredList.addAll(newList);
         adapter.notifyDataSetChanged();
 
-        // ✅ If no match after filtering, show message
-        if (filteredList.isEmpty()) {
-            showEmptyMessage();
-        } else {
-            tvEmpty.setVisibility(TextView.GONE);
-        }
+        boolean isEmpty = filteredList.isEmpty();
+        recyclerView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+        tvEmpty.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
     }
 
-    /** Add recipe to meal plan */
-    private void addToMealPlan(RecipeModel recipe, String day) {
-        Map<String, Object> mealItem = new HashMap<>();
-        mealItem.put("id", recipe.getId());
-        mealItem.put("name", recipe.getName());
-
-        db.collection("mealPlans").document("weeklyPlan")
-                .set(new HashMap<String, Object>() {{
-                    put(day, mealItem);
-                }}, SetOptions.merge())
-                .addOnSuccessListener(aVoid -> checkIngredients(recipe))
-                .addOnFailureListener(e ->
-                        Toast.makeText(this, getString(R.string.save_failed, e.getMessage()),
-                                Toast.LENGTH_SHORT).show());
+    private void showEmptyMessage() {
+        recyclerView.setVisibility(View.GONE);
+        tvEmpty.setVisibility(View.VISIBLE);
+        tvEmpty.setText(R.string.tv_no_recipe); // Use string resource
     }
 
-    /** Check ingredients */
-    private void checkIngredients(RecipeModel recipe) {
-        if (FirebaseAuth.getInstance().getCurrentUser() == null) return;
+    // --- Meal Plan Logic ---
 
-        String currentUserId = FirebaseAuth.getInstance().getCurrentUser().getUid();
-        if (recipe.getIngredients() == null || recipe.getIngredients().isEmpty()) return;
-
-        for (String ingredient : recipe.getIngredients()) {
-            db.collection("fridgeItems")
-                    .whereEqualTo("name", ingredient)
-                    .whereEqualTo("userId", currentUserId)
-                    .whereIn("section", Arrays.asList("fridge", "frozen", "dry"))
-                    .get()
-                    .addOnSuccessListener(query -> {
-                        if (query.isEmpty()) {
-                            String message = getString(R.string.no_ingredient_in_fridge,
-                                    "<font color='red'>" + ingredient + "</font>");
-
-                            new AlertDialog.Builder(this)
-                                    .setTitle(getString(R.string.item_not_found))
-                                    .setMessage(Html.fromHtml(message, Html.FROM_HTML_MODE_LEGACY))
-                                    .setPositiveButton(getString(R.string.bt_yes), (dialog, which) -> {
-                                        // Ask user which section to store
-                                        showSectionSelectionDialog(ingredient, currentUserId);
-                                    })
-                                    .setNegativeButton(getString(R.string.bt_no), null)
-                                    .show();
-                        }
-
-                    })
-                    .addOnFailureListener(e ->
-                            Toast.makeText(this, getString(R.string.load_failed, e.getMessage()), Toast.LENGTH_SHORT).show()
-                    );
-        }
-    }
-
-    /** Ask user which section to store the missing ingredient */
-    private void showSectionSelectionDialog(String ingredient, String userId) {
-        // Display names (localized)
-        String[] sectionLabels = {
-                getString(R.string.item_frozen),
-                getString(R.string.item_refrigerated),
-                getString(R.string.item_dry)
-        };
-
-        // Actual Firestore section keys
-        String[] sectionValues = {"frozen", "fridge", "dry"};
-
-        final int[] selectedIndex = {0};
+    private void showDayPickerDialog(RecipeModel recipe) {
+        String[] days = { getString(R.string.Monday), getString(R.string.Tuesday),
+                getString(R.string.Wednesday), getString(R.string.Thursday),
+                getString(R.string.Friday), getString(R.string.Saturday),
+                getString(R.string.Sunday) };
 
         new AlertDialog.Builder(this)
-                .setTitle(getString(R.string.item_section))
-                .setSingleChoiceItems(sectionLabels, 0, (dialog, which) -> selectedIndex[0] = which)
-                .setPositiveButton(getString(R.string.bt_next), (dialog, which) -> {
-                    String selectedSection = sectionValues[selectedIndex[0]];
-
-                    // Pass useTime = 0 for newly added missing ingredients
-                    FridgeDialogHelper.showAddDialog(
-                            this,
-                            selectedSection,
-                            userId,
-                            db,
-                            ingredient,
-                            0, // useTime = 0
-                            () -> Toast.makeText(this, ingredient + " " + getString(R.string.save_success), Toast.LENGTH_SHORT).show()
-                    );
-                })
-                .setNegativeButton(getString(R.string.bt_cancel), null)
+                .setTitle(R.string.tv_choose_a_day)
+                .setItems(days, (d, which) -> addToMealPlan(recipe, days[which]))
                 .show();
     }
 
-    /** ✅ Show empty message */
-    private void showEmptyMessage() {
-        recyclerView.setVisibility(RecyclerView.GONE);
-        tvEmpty.setVisibility(TextView.VISIBLE);
-        tvEmpty.setText("No Recipe Found\nClick here to add");
+    private void addToMealPlan(RecipeModel recipe, String day) {
+        Map<String, Object> meal = new HashMap<>();
+        meal.put(day, new HashMap<String, String>() {{
+            put("id", recipe.getId());
+            put("name", recipe.getName());
+        }});
+
+        db.collection("mealPlans").document("weeklyPlan")
+                .set(meal, SetOptions.merge())
+                .addOnSuccessListener(v -> checkIngredients(recipe));
+    }
+
+    private void checkIngredients(RecipeModel recipe) {
+        String uid = FirebaseAuth.getInstance().getUid();
+        if (recipe.getIngredients() == null) return;
+
+        for (String ing : recipe.getIngredients()) {
+            db.collection("fridgeItems")
+                    .whereEqualTo("userId", uid)
+                    .whereEqualTo("name", ing)
+                    .get()
+                    .addOnSuccessListener(q -> {
+                        if (q.isEmpty()) showMissingIngredientDialog(ing, uid);
+                    });
+        }
+    }
+
+    private void showMissingIngredientDialog(String ing, String uid) {
+        String msg = getString(R.string.no_ingredient_in_fridge, "<font color='red'>" + ing + "</font>");
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.item_not_found)
+                .setMessage(Html.fromHtml(msg, Html.FROM_HTML_MODE_LEGACY))
+                .setPositiveButton(R.string.bt_yes, (d, w) -> showSectionDialog(ing, uid))
+                .setNegativeButton(R.string.bt_no, null)
+                .show();
+    }
+
+    private void showSectionDialog(String ing, String uid) {
+        String[] labels = { getString(R.string.item_frozen), getString(R.string.item_refrigerated), getString(R.string.item_dry) };
+        String[] values = { "frozen", "fridge", "dry" };
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.item_section)
+                .setItems(labels, (d, which) -> FridgeDialogHelper.showAddDialog(
+                        this, values[which], uid, db, ing, 0, () -> {}))
+                .show();
     }
 }

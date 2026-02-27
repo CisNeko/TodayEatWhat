@@ -6,4 +6,5 @@
     </style>
 
     <style name="Theme.TodayEatWhat" parent="Base.Theme.TodayEatWhat" />
+
 </resources>

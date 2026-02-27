@@ -1,21 +1,19 @@
 package com.example.todayeatwhat;
 
-import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.util.Log;
 import android.widget.Toast;
 
-import com.bumptech.glide.Glide;
 import com.google.firebase.auth.FirebaseAuth;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class EditRecipeActivity extends BaseRecipeActivity {
+
+    private String oldFileName;
 
     @Override
     protected void onStart() {
@@ -27,64 +25,61 @@ public class EditRecipeActivity extends BaseRecipeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // 1. Get data from Intent
         recipeId = getIntent().getStringExtra("id");
-        String name = getIntent().getStringExtra("name");
-        List<String> ingredients = getIntent().getStringArrayListExtra("ingredients");
-        String steps = getIntent().getStringExtra("steps");
-        String imageUrl = getIntent().getStringExtra("imageUrl");
+        oldFileName = getIntent().getStringExtra("imageUrl"); // Current filename in Firestore
 
-        edtName.setText(name);
-        edtIngredients.setText(ingredients != null ? String.join(",", ingredients) : "");
-        edtSteps.setText(steps);
+        // 2. Populate UI
+        edtName.setText(getIntent().getStringExtra("name"));
+        edtSteps.setText(getIntent().getStringExtra("steps"));
 
-        loadImageFromUrl(imageUrl);
+        List<String> ingList = getIntent().getStringArrayListExtra("ingredients");
+        edtIngredients.setText(ingList != null ? TextUtils.join(", ", ingList) : "");
+
+        // 3. Load the current image using our local recovery method
+        if (!TextUtils.isEmpty(oldFileName)) {
+            // BaseRecipeActivity should have a method to load from filename
+            // If not, we use the Uri helper we created for the Detail view
+            loadImageFromUrl(oldFileName);
+        }
     }
 
     @Override
     protected void onSaveClicked() {
-        String currentUserId = FirebaseAuth.getInstance().getCurrentUser().getUid();
-
         String name = edtName.getText().toString().trim();
-        String ingredientsStr = edtIngredients.getText().toString().trim();
-        String steps = edtSteps.getText().toString().trim();
-
         if (TextUtils.isEmpty(name)) {
             edtName.setError(getString(R.string.enter_recipe_name));
             return;
         }
 
-        List<String> ingredients = Arrays.asList(ingredientsStr.split(","));
-
-        String imagePath = null;
-
-        if (imageUri != null) {
-            // Persist URI permission
-            final int takeFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION;
-            try {
-                getContentResolver().takePersistableUriPermission(imageUri, takeFlags);
-                imagePath = imageUri.toString();
-                Log.d("AddRecipeActivity", "Saved imageUri: " + imagePath);
-            } catch (Exception e) {
-                Log.e("AddRecipeActivity", "Failed to persist URI permission: " + e.getMessage());
-            }
+        // 1. Process Ingredients
+        List<String> ingredients = new ArrayList<>();
+        for (String s : edtIngredients.getText().toString().split(",")) {
+            if (!s.trim().isEmpty()) ingredients.add(s.trim());
         }
 
-        Map<String, Object> updatedRecipe = new HashMap<>();
-        updatedRecipe.put("Name", name);
-        updatedRecipe.put("Ingredients", ingredients);
-        updatedRecipe.put("Steps", steps);
-        updatedRecipe.put("ImageUrl", imagePath);
-        updatedRecipe.put("userId", currentUserId);
+        // 2. Determine which filename to save
+        // If imageUri is NOT null, it means the user picked a NEW photo
+        String finalFileName = (imageUri != null)
+                ? saveToInternalGallery(this, imageUri, name)
+                : oldFileName;
+
+        // 3. Update Firestore
+        Map<String, Object> update = new HashMap<>();
+        update.put("Name", name);
+        update.put("Ingredients", ingredients);
+        update.put("Steps", edtSteps.getText().toString().trim());
+        update.put("ImageUrl", finalFileName);
+        update.put("userId", FirebaseAuth.getInstance().getUid());
 
         db.collection("recipes").document(recipeId)
-                .set(updatedRecipe)
+                .update(update) // Use update() instead of set() to be safer
                 .addOnSuccessListener(aVoid -> {
-                    //saveImageToPrefs(recipeId);
-                    Toast.makeText(this, getString(R.string.recipe_saved), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.recipe_saved, Toast.LENGTH_SHORT).show();
+                    // Go back to the main list
                     finish();
                 })
                 .addOnFailureListener(e ->
-                        Toast.makeText(this, getString(R.string.save_failed, e.getMessage()), Toast.LENGTH_SHORT).show()
-                );
+                        Toast.makeText(this, "Update failed: " + e.getMessage(), Toast.LENGTH_SHORT).show());
     }
 }

@@ -48,6 +48,7 @@
     <string name="item_price">价格 (可选)</string>
     <string name="item_bbd">保质期: </string>
     <string name="item_purchase">购买日期</string>
+    <string name="item_image">选择食材照片</string>
     <string name="item_section">选择存放位置</string>
 
     <string name="grocery_list">购买清单</string>

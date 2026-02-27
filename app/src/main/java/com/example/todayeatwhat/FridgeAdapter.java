@@ -1,6 +1,7 @@
 package com.example.todayeatwhat;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -11,6 +12,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -20,19 +23,20 @@ public class FridgeAdapter extends RecyclerView.Adapter<FridgeAdapter.FridgeView
 
     private final Context context;
     private final List<FridgeItem> itemList;
-    private final OnItemLongClickListener listener;
+    private final OnItemLongClickListener longClickListener;
     private final OnUseTimeChangeListener useTimeListener;
 
+    // Interfaces for handling clicks in the Activity
     public interface OnItemLongClickListener { void onLongClick(FridgeItem item); }
     public interface OnUseTimeChangeListener { void onUseTimeChanged(FridgeItem item, int newUseTime); }
 
     public FridgeAdapter(Context context,
                          List<FridgeItem> itemList,
-                         OnItemLongClickListener listener,
+                         OnItemLongClickListener longClickListener,
                          OnUseTimeChangeListener useTimeListener) {
         this.context = context;
         this.itemList = itemList;
-        this.listener = listener;
+        this.longClickListener = longClickListener;
         this.useTimeListener = useTimeListener;
     }
 
@@ -46,40 +50,78 @@ public class FridgeAdapter extends RecyclerView.Adapter<FridgeAdapter.FridgeView
     @Override
     public void onBindViewHolder(@NonNull FridgeViewHolder holder, int position) {
         FridgeItem item = itemList.get(position);
+
+        // 1. Set Name
         holder.tvName.setText(item.getName());
 
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
-        holder.tvDate.setText("Exp: " + (item.getBestBeforeDate() > 0 ? sdf.format(new Date(item.getBestBeforeDate())) : "-"));
+        // 2. Set Expiration Date & Color Logic
+        long expiryMillis = item.getBestBeforeDate();
+        if (expiryMillis > 0) {
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+            holder.tvDate.setText("Exp: " + sdf.format(new Date(expiryMillis)));
+
+            // If expired, turn text Red
+            if (expiryMillis < System.currentTimeMillis()) {
+                holder.tvDate.setTextColor(Color.RED);
+            } else {
+                holder.tvDate.setTextColor(Color.GRAY);
+            }
+        } else {
+            holder.tvDate.setText("Exp: -");
+            holder.tvDate.setTextColor(Color.GRAY);
+        }
+
+        // 3. Set Quantity (UseTime)
         holder.tvUseTime.setText(String.valueOf(item.getUseTime()));
 
-        // Load local image
-        String imageUriStr = context.getSharedPreferences("FridgeItemImages", Context.MODE_PRIVATE)
-                .getString(item.getId(), null);
-        if (imageUriStr != null) holder.imgItem.setImageURI(Uri.parse(imageUriStr));
-        else holder.imgItem.setImageResource(R.drawable.ic_image);
+        // 4. Load Image via MediaStore Filename Bridge
+        // This converts the filename (e.g., "Milk_123.jpg") stored in item.getImageUri() into a real URI
+        Uri localUri = BaseRecipeActivity.getLocalUriFromFilename(context, item.getImageUri());
 
-        // Handle + / - buttons
+        Glide.with(context)
+                .load(localUri)
+                .placeholder(R.drawable.ic_image)
+                .error(R.drawable.ic_image)
+                .centerCrop()
+                .into(holder.imgItem);
+
+        // 5. Handle Quantity Plus Button
         holder.btnPlus.setOnClickListener(v -> {
-            int newTime = item.getUseTime() + 1;
-            item.setUseTime(newTime);
-            holder.tvUseTime.setText(String.valueOf(newTime));
-            if (useTimeListener != null) useTimeListener.onUseTimeChanged(item, newTime);
+            int newCount = item.getUseTime() + 1;
+            item.setUseTime(newCount);
+            holder.tvUseTime.setText(String.valueOf(newCount));
+            if (useTimeListener != null) {
+                useTimeListener.onUseTimeChanged(item, newCount);
+            }
         });
 
+        // 6. Handle Quantity Minus Button
         holder.btnMinus.setOnClickListener(v -> {
-            int newTime = Math.max(0, item.getUseTime() - 1);
-            item.setUseTime(newTime);
-            holder.tvUseTime.setText(String.valueOf(newTime));
-            if (useTimeListener != null) useTimeListener.onUseTimeChanged(item, newTime);
+            if (item.getUseTime() > 0) {
+                int newCount = item.getUseTime() - 1;
+                item.setUseTime(newCount);
+                holder.tvUseTime.setText(String.valueOf(newCount));
+                if (useTimeListener != null) {
+                    useTimeListener.onUseTimeChanged(item, newCount);
+                }
+            }
         });
 
-        // Long click
-        holder.itemView.setOnLongClickListener(v -> { listener.onLongClick(item); return true; });
+        // 7. Handle Long Click (Delete/Edit)
+        holder.itemView.setOnLongClickListener(v -> {
+            if (longClickListener != null) {
+                longClickListener.onLongClick(item);
+            }
+            return true;
+        });
     }
 
     @Override
-    public int getItemCount() { return itemList.size(); }
+    public int getItemCount() {
+        return itemList.size();
+    }
 
+    // ViewHolder class to match your item_fridge.xml IDs
     static class FridgeViewHolder extends RecyclerView.ViewHolder {
         TextView tvName, tvDate, btnMinus, tvUseTime, btnPlus;
         ImageView imgItem;

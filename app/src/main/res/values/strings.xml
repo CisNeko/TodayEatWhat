@@ -48,6 +48,7 @@
     <string name="item_price">Price (Optional): </string>
     <string name="item_bbd">Best Before Date: </string>
     <string name="item_purchase">Date Purchase:</string>
+    <string name="item_image">Select ingredient picture</string>
     <string name="item_section">Store At: </string>
 
     <string name="grocery_list">Grocery List</string>
