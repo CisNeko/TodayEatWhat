@@ -1,0 +1,92 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:layout_margin="10dp"
+    android:background="@drawable/bg_meal_card">
+
+    <!-- DATE -->
+    <TextView
+        android:id="@+id/tvDate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="2026-05-28"
+        android:textStyle="bold"
+        android:textSize="18sp"
+        android:textColor="#1F1F1F"
+        android:paddingBottom="10dp"/>
+
+    <!-- BREAKFAST -->
+    <LinearLayout
+        android:id="@+id/llBreakfast"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="10dp"
+        android:background="#E8F5E9"
+        android:layout_marginBottom="8dp">
+
+        <TextView
+            android:layout_width="80dp"
+            android:layout_height="wrap_content"
+            android:text="@string/cb_breakfast"
+            android:textStyle="bold"
+            android:textColor="#2E7D32"/>
+
+        <TextView
+            android:id="@+id/tvBreakfast"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#1B5E20"/>
+    </LinearLayout>
+
+    <!-- LUNCH -->
+    <LinearLayout
+        android:id="@+id/llLunch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="10dp"
+        android:background="#FFF8E1"
+        android:layout_marginBottom="8dp">
+
+        <TextView
+            android:layout_width="80dp"
+            android:layout_height="wrap_content"
+            android:text="@string/cb_lunch"
+            android:textStyle="bold"
+            android:textColor="#F9A825"/>
+
+        <TextView
+            android:id="@+id/tvLunch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#F57F17"/>
+    </LinearLayout>
+
+    <!-- DINNER -->
+    <LinearLayout
+        android:id="@+id/llDinner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="10dp"
+        android:background="#FFEBEE"
+        android:layout_marginBottom="4dp">
+
+        <TextView
+            android:layout_width="80dp"
+            android:layout_height="wrap_content"
+            android:text="@string/cb_dinner"
+            android:textStyle="bold"
+            android:textColor="#C62828"/>
+
+        <TextView
+            android:id="@+id/tvDinner"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#B71C1C"/>
+    </LinearLayout>
+
+</LinearLayout>
