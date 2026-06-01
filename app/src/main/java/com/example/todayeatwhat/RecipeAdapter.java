@@ -2,7 +2,6 @@ package com.example.todayeatwhat;
 
 import android.content.ContentUris;
 import android.content.Context;
-import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.MediaStore;
@@ -10,7 +9,6 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -22,7 +20,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.google.firebase.firestore.FirebaseFirestore;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeViewHolder> {
@@ -30,9 +27,19 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
     private final Context context;
     private final List<RecipeModel> recipeList;
     private OnCookClickListener cookClickListener;
+    private OnItemClickListener itemClickListener;
+
+    private boolean showCookButton = false;
+
+    public void setShowCookButton(boolean showCookButton) {
+        this.showCookButton = showCookButton;
+    }
 
     public interface OnCookClickListener { void onCookClick(RecipeModel recipe); }
     public void setOnCookClickListener(OnCookClickListener listener) { this.cookClickListener = listener; }
+
+    public interface OnItemClickListener { void onItemClick(RecipeModel recipe); }
+    public void setOnItemClickListener(OnItemClickListener listener) { this.itemClickListener = listener; }
 
     public RecipeAdapter(Context context, List<RecipeModel> recipeList) {
         this.context = context;
@@ -49,32 +56,30 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
     public void onBindViewHolder(@NonNull RecipeViewHolder holder, int position) {
         RecipeModel recipe = recipeList.get(position);
 
-        // 1. Set Texts
+        // 1. Set Basic Texts
         holder.tvName.setText(recipe.getName());
         holder.tvIngredients.setText(recipe.getIngredients() != null ?
                 TextUtils.join(", ", recipe.getIngredients()) : context.getString(R.string.tv_no_ingredients));
 
-        // 2. Load Image (Local Recovery Logic)
+        // 2. Set Cook Count (The New Logic)
+        holder.tvCookCount.setText(context.getString(R.string.totalCooked, recipe.getCookCount()));
+
+        // 3. Load Image
         Uri localUri = getLocalUriFromFilename(recipe.getImageUrl());
         Glide.with(context)
-                .load(localUri) // If null, Glide shows the placeholder/error automatically
+                .load(localUri)
                 .placeholder(R.drawable.ic_image)
                 .error(R.drawable.ic_image)
                 .into(holder.imgRecipe);
 
-        // 3. Click Listeners
+        // 4. Interaction Logic
         holder.itemView.setOnClickListener(v -> {
-            Intent intent = new Intent(context, ViewRecipeDetailActivity.class);
-            intent.putExtra("id", recipe.getId());
-            intent.putExtra("name", recipe.getName());
-            intent.putExtra("steps", recipe.getSteps());
-            intent.putExtra("imageUrl", recipe.getImageUrl());
-            intent.putStringArrayListExtra("ingredients", new ArrayList<>(recipe.getIngredients()));
-            context.startActivity(intent);
+            if (itemClickListener != null) itemClickListener.onItemClick(recipe);
         });
 
-        holder.btnCook.setOnClickListener(v -> { if (cookClickListener != null) cookClickListener.onCookClick(recipe); });
-
+        // Use the whole item or a specific area for the "Cook" action if in select mode
+        // Since the button was removed, we use a click on the count or image as a fallback
+        // OR simply rely on the Detail activity to trigger the 'Cook' action.
         holder.itemView.setOnLongClickListener(v -> {
             new AlertDialog.Builder(context)
                     .setTitle(R.string.tv_delete_recipe)
@@ -100,10 +105,8 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
 
     private Uri getLocalUriFromFilename(String filename) {
         if (TextUtils.isEmpty(filename)) return null;
-
         String[] projection = { MediaStore.Images.Media._ID };
         String selection = MediaStore.Images.Media.DISPLAY_NAME + " = ?";
-
         try (Cursor cursor = context.getContentResolver().query(
                 MediaStore.Images.Media.EXTERNAL_CONTENT_URI, projection, selection, new String[]{filename}, null)) {
             if (cursor != null && cursor.moveToFirst()) {
@@ -115,16 +118,15 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
     }
 
     public static class RecipeViewHolder extends RecyclerView.ViewHolder {
-        TextView tvName, tvIngredients;
+        TextView tvName, tvIngredients, tvCookCount;
         ImageView imgRecipe;
-        Button btnCook;
 
         public RecipeViewHolder(@NonNull View itemView) {
             super(itemView);
             tvName = itemView.findViewById(R.id.tvName);
             tvIngredients = itemView.findViewById(R.id.tvIngredients);
             imgRecipe = itemView.findViewById(R.id.imgRecipe);
-            btnCook = itemView.findViewById(R.id.btnCook);
+            tvCookCount = itemView.findViewById(R.id.tvCookCount); // Matches item_recipe.xml
         }
     }
 }

@@ -16,6 +16,7 @@ import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -29,6 +30,7 @@ import java.util.Locale;
 
 public abstract class BaseRecipeActivity extends AppCompatActivity {
 
+    protected TextView tvTitle;
     protected EditText edtName, edtIngredients, edtSteps;
     protected Button btnSave, btnChooseImage;
     protected ImageView imgPreview;
@@ -53,6 +55,7 @@ public abstract class BaseRecipeActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_recipe);
 
+        tvTitle = findViewById(R.id.tvTitle);
         edtName = findViewById(R.id.edtName);
         edtIngredients = findViewById(R.id.edtIngredients);
         edtSteps = findViewById(R.id.edtSteps);
@@ -157,7 +160,7 @@ public abstract class BaseRecipeActivity extends AppCompatActivity {
 
     @Override
     protected void attachBaseContext(Context newBase) {
-        SharedPreferences prefs = newBase.getSharedPreferences("UserPrefs", MODE_PRIVATE);
+        SharedPreferences prefs = newBase.getSharedPreferences("user_session", MODE_PRIVATE);
         String lang = prefs.getString("language", "en");
         // ✅ Call our own static method internally
         super.attachBaseContext(setLocale(newBase, lang));

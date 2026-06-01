@@ -13,6 +13,10 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -71,7 +75,10 @@ public class LoginActivity extends AppCompatActivity {
                 .addOnCompleteListener(this, task -> {
                     if (task.isSuccessful()) {
                         FirebaseUser user = mAuth.getCurrentUser();
-                        if (user != null) saveUserToPrefs(user);
+                        if (user != null) {
+                            saveUserToPrefs(user);
+                            //syncGuestToFirestore(user);
+                        }
 
                         Toast.makeText(this, getString(R.string.login_success), Toast.LENGTH_SHORT).show();
                         goToMain();
@@ -82,6 +89,7 @@ public class LoginActivity extends AppCompatActivity {
                         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
                     }
                 });
+
     }
 
     /** Register new user */
@@ -94,15 +102,49 @@ public class LoginActivity extends AppCompatActivity {
         mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, task -> {
                     if (task.isSuccessful()) {
-                        FirebaseUser user = mAuth.getCurrentUser();
-                        if (user != null) saveUserToPrefs(user);
 
-                        Toast.makeText(this, getString(R.string.register_success), Toast.LENGTH_SHORT).show();
+                        FirebaseUser user = mAuth.getCurrentUser();
+                        if (user == null) return;
+
+                        String firebaseUid = user.getUid();
+
+                        SharedPreferences sharedPreferences =
+                                getSharedPreferences("user_session", MODE_PRIVATE);
+
+                        String guestUid = sharedPreferences.getString("uid", null);
+                        boolean isGuest = sharedPreferences.getBoolean("isGuest", false);
+
+                        // 👉 decide final userId
+                        String finalUserId = (isGuest && guestUid != null)
+                                ? guestUid
+                                : firebaseUid;
+
+                        FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+                        Map<String, Object> userData = new HashMap<>();
+                        userData.put("userId", finalUserId);
+                        userData.put("email", email);
+                        userData.put("password", password); // ⚠️ not recommended (see note below)
+
+                        db.collection("users")
+                                .document(firebaseUid) // auth UID as document ID
+                                .set(userData);
+
+                        // clear guest state
+                        sharedPreferences.edit().putBoolean("isGuest", false).apply();
+
+                        saveUserToPrefs(user);
+                        Toast.makeText(this,
+                                getString(R.string.register_success),
+                                Toast.LENGTH_SHORT).show();
+
                         goToMain();
+
                     } else {
                         String message = (task.getException() != null)
                                 ? task.getException().getMessage()
                                 : getString(R.string.register_failed);
+
                         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
                     }
                 });
@@ -130,18 +172,18 @@ public class LoginActivity extends AppCompatActivity {
 
     /** Guest login - create temporary session */
     private void guestLogin() {
+
+        String guestUid = generateFirebaseStyleUid();
+
         SharedPreferences.Editor editor = sharedPreferences.edit();
         editor.putString("email", "Guest User");
-        editor.putString("uid", "guest_" + System.currentTimeMillis());
+        editor.putString("uid", guestUid);
         editor.putBoolean("isGuest", true);
         editor.apply();
 
         Toast.makeText(this, "Logged in as Guest", Toast.LENGTH_SHORT).show();
 
-        // Open MainActivity after short delay (UI smoothness)
-        new android.os.Handler().postDelayed(() -> {
-            goToMain();
-        }, 300);
+        new android.os.Handler().postDelayed(this::goToMain, 300);
     }
 
     /** Save Firebase user info to SharedPreferences */
@@ -176,5 +218,48 @@ public class LoginActivity extends AppCompatActivity {
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
         startActivity(intent);
         finish();
+    }
+
+    /*
+    private void syncGuestToFirestore(FirebaseUser user) {
+
+        String guestUid = sharedPreferences.getString("uid", null);
+        boolean isGuest = sharedPreferences.getBoolean("isGuest", false);
+
+        if (isGuest && guestUid != null) {
+
+            FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+            // store mapping / merge guest data into real account
+            db.collection("users")
+                    .document(user.getUid())
+                    .update("guestUid", guestUid)
+                    .addOnFailureListener(e -> {
+                        // if document doesn't exist yet
+                        db.collection("users")
+                                .document(user.getUid())
+                                .set(new HashMap<String, Object>() {{
+                                    put("userId", guestUid);
+                                    put("email", user.getEmail());
+                                }});
+                    });
+
+            // optional: clear guest flag
+            sharedPreferences.edit().putBoolean("isGuest", false).apply();
+        }
+    }
+    */
+
+    private String generateFirebaseStyleUid() {
+
+        // UUID guarantees uniqueness globally
+        String uuid = java.util.UUID.randomUUID().toString().replace("-", "");
+
+        // convert into Firebase-like length (28 chars)
+        if (uuid.length() > 28) {
+            uuid = uuid.substring(0, 28);
+        }
+
+        return uuid;
     }
 }

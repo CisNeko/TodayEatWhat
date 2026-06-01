@@ -1,33 +1,29 @@
 package com.example.todayeatwhat;
 
 import androidx.appcompat.app.AppCompatActivity;
-import com.google.android.material.tooltip.TooltipDrawable;
-import com.google.android.material.shape.MaterialShapeDrawable;
-import android.content.res.ColorStateList;
+import androidx.cardview.widget.CardView;
+
 import android.graphics.Color;
-import android.widget.PopupWindow;
+import android.graphics.Paint;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.EditText;
 import android.widget.TextView;
-import android.view.ViewGroup;
-import android.graphics.Color;
 
 import android.app.AlertDialog;
-import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import com.bumptech.glide.Glide;
-import com.google.android.material.tooltip.TooltipDrawable;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -35,6 +31,7 @@ import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -42,26 +39,61 @@ import java.util.Locale;
 import java.util.Map;
 
 import org.checkerframework.checker.nullness.qual.Nullable;
+import net.sourceforge.pinyin4j.PinyinHelper;
 
 public class FridgeActivity extends AppCompatActivity {
 
     private LinearLayout containerFrozen, containerFridge, containerDry;
     private FirebaseFirestore db;
     private String userId;
+    private boolean hideUsedUp = false;
+    private TextView tvUsedUp;
+    private List<FridgeItem> allItems = new ArrayList<>();
+    private androidx.appcompat.widget.SearchView searchView;
+    private String currentKeyword = "";
+
+    private static final String PREF_NAME = "fridge_prefs";
+    private static final String KEY_HIDE_USED_UP = "hide_used_up";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_fridge);
 
-        // UI Initialization
         containerFrozen = findViewById(R.id.containerFrozen);
         containerFridge = findViewById(R.id.containerFridge);
         containerDry = findViewById(R.id.containerDry);
 
+        tvUsedUp = findViewById(R.id.tv_used_up);
+
+        SharedPreferences fridgeSp  = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
+        hideUsedUp = fridgeSp.getBoolean(KEY_HIDE_USED_UP, false);
+
+        tvUsedUp.setText(hideUsedUp ? R.string.show_all_item : R.string.hide_used_up_item);
+
+        tvUsedUp.setPaintFlags(tvUsedUp.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+        tvUsedUp.setTextColor(Color.GRAY);
+
+        searchView = findViewById(R.id.searchView);
+
+        searchView.setOnQueryTextListener(new androidx.appcompat.widget.SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                currentKeyword = query;
+                filter(query);
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                currentKeyword = newText;
+                filter(newText);
+                return true;
+            }
+        });
+
         db = FirebaseFirestore.getInstance();
 
-        // Session Management
         SharedPreferences sp = getSharedPreferences("user_session", MODE_PRIVATE);
         userId = sp.getString("uid", null);
 
@@ -72,31 +104,39 @@ public class FridgeActivity extends AppCompatActivity {
         }
 
         // Navigation Buttons
-        ImageButton btnDoc = findViewById(R.id.btnDoc);
+        tvUsedUp.setOnClickListener(v -> {
+            hideUsedUp = !hideUsedUp;
 
-        btnDoc.setOnClickListener(v -> {
-            // 1. Create the text view that will be the "bubble"
-            TextView tv = new TextView(this);
-            tv.setText("Haven't done, please wait!");
-            tv.setTextColor(Color.WHITE);
-            tv.setPadding(30, 20, 30, 20); // Adjust padding as needed
-            tv.setBackgroundResource(R.drawable.bg_green_bubble);
-            tv.setElevation(10);
+            tvUsedUp.setText(hideUsedUp
+                    ? R.string.show_all_item
+                    : R.string.hide_used_up_item);
 
-            // 2. Wrap it in a PopupWindow
-            PopupWindow popup = new PopupWindow(tv,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, true);
+            // save to SharedPreferences
+            getSharedPreferences(PREF_NAME, MODE_PRIVATE)
+                    .edit()
+                    .putBoolean(KEY_HIDE_USED_UP, hideUsedUp)
+                    .apply();
 
-            // 3. Show it beside the icon (adjusting X and Y to not cover the icon)
-            // Offset X by -100 to shift it left, Y by -50 to shift it up
-            popup.showAsDropDown(v, -150, 0);
-
-            // 4. Auto-dismiss after 2 seconds
-            v.postDelayed(popup::dismiss, 2000);
+            loadItems();
         });
 
-        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        findViewById(R.id.btnDoc).setOnClickListener(v -> {
+
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+
+            if (user == null) {
+                Toast.makeText(this, "Please login first", Toast.LENGTH_SHORT).show();
+            } else {
+                startActivity(new Intent(this, GroceryGraphActivity.class));
+            }
+
+        });
+
+        findViewById(R.id.btnBack).setOnClickListener(v -> {
+            startActivity(new Intent(this, MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK));
+            finish();
+        });
 
         findViewById(R.id.btnNote).setOnClickListener(v -> {
             startActivity(new Intent(this, GroceryList.class));
@@ -110,40 +150,61 @@ public class FridgeActivity extends AppCompatActivity {
         loadItems();
     }
 
+    // =========================
+    // 🔥 MAIN LOAD SYSTEM
+    // =========================
     private void loadItems() {
         showLoading(true);
+
         db.collection("fridgeItems")
                 .whereEqualTo("userId", userId)
                 .get()
                 .addOnSuccessListener(query -> {
+
                     clearAllSections();
+
+                    // reset list for search system
+                    allItems.clear();
+
                     for (QueryDocumentSnapshot doc : query) {
                         FridgeItem item = doc.toObject(FridgeItem.class);
                         item.setId(doc.getId());
-                        displayItem(item);
+
+                        allItems.add(item);
                     }
+
+                    Collections.sort(allItems, (a, b) -> {
+                        String nameA = a.getName() == null ? "" : a.getName();
+                        String nameB = b.getName() == null ? "" : b.getName();
+                        return nameA.compareToIgnoreCase(nameB);
+                    });
+
+                    filter(currentKeyword);
+
                     showLoading(false);
                 })
                 .addOnFailureListener(e -> {
                     showLoading(false);
-                    Toast.makeText(this, "Load failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
 
+    // =========================
+    // 🔥 UI DISPLAY
+    // =========================
     private void displayItem(FridgeItem item) {
+
         View row = LayoutInflater.from(this).inflate(R.layout.item_fridge, null);
 
         TextView tvName = row.findViewById(R.id.tvName);
         TextView tvDate = row.findViewById(R.id.tvDate);
-        TextView tvUseTime = row.findViewById(R.id.tvUseTime);
+        EditText etUseTime = row.findViewById(R.id.etUseTime);
         ImageView imgItem = row.findViewById(R.id.imgItem);
 
         tvName.setText(item.getName());
-        tvUseTime.setText(String.valueOf(item.getUseTime()));
+        etUseTime.setText(String.valueOf(item.getUseTime()));
 
-        android.util.Log.d("FridgeDebug", "Loading Image Path: " + item.getImageUri());
-
-        // ✅ NEW: Image loading using the MediaStore Bridge
+        // Image loading using the MediaStore Bridge
         Uri localUri = BaseRecipeActivity.getLocalUriFromFilename(this, item.getImageUri());
         Glide.with(this)
                 .load(localUri)
@@ -158,7 +219,7 @@ public class FridgeActivity extends AppCompatActivity {
 
         applyColorByDate(tvName, tvDate, item.getPurchaseDate(), item.getBestBeforeDate(), item.getUseTime());
 
-        // Buttons
+        // buttons
         row.findViewById(R.id.btnPlus).setOnClickListener(v -> {
             item.setUseTime(item.getUseTime() + 1);
             updateFirestore(item);
@@ -171,6 +232,26 @@ public class FridgeActivity extends AppCompatActivity {
             }
         });
 
+        etUseTime.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (s.toString().isEmpty()) return;
+
+                try {
+                    int value = Integer.parseInt(s.toString());
+
+                    item.setUseTime(value);
+                    updateFirestore(item);
+
+                } catch (NumberFormatException e) {
+                    etUseTime.setText("0");
+                }
+            }
+
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+        });
+
         row.setOnLongClickListener(v -> {
             showItemOptions(item);
             return true;
@@ -180,14 +261,21 @@ public class FridgeActivity extends AppCompatActivity {
         addToContainer(item.getSection(), row);
     }
 
+    // =========================
+    // 🔥 FIRESTORE UPDATE
+    // =========================
     private void updateFirestore(FridgeItem item) {
         db.collection("fridgeItems").document(item.getId())
                 .set(item)
                 .addOnSuccessListener(v -> loadItems());
     }
 
+    // =========================
+    // 🔥 SECTION LOGIC
+    // =========================
     private void addToContainer(String section, View row) {
         if (section == null) return;
+
         switch (section) {
             case "frozen": containerFrozen.addView(row); break;
             case "fridge": containerFridge.addView(row); break;
@@ -312,5 +400,103 @@ public class FridgeActivity extends AppCompatActivity {
             }
         }
         return result;
+    }
+
+    private void filter(String text) {
+
+        clearAllSections();
+
+        CardView bigContainerFrozen = findViewById(R.id.bigContainerFrozen);
+        CardView bigContainerFridge = findViewById(R.id.bigContainerRefrigerated);
+        CardView bigContainerDry = findViewById(R.id.bigContainerDry);
+
+        bigContainerFrozen.setVisibility(View.GONE);
+        bigContainerFridge.setVisibility(View.GONE);
+        bigContainerDry.setVisibility(View.GONE);
+
+        String keyword = text.toLowerCase().trim();
+
+        boolean frozenHasItem = false;
+        boolean fridgeHasItem = false;
+        boolean dryHasItem = false;
+
+        for (FridgeItem item : allItems) {
+
+            String name = item.getName() == null ? "" : item.getName().toLowerCase();
+            String section = item.getSection();
+
+            //boolean match = name.contains(keyword);
+            String pinyin = toPinyin(name);
+            String initials = toPinyinInitials(name);
+
+            boolean match =
+                    name.contains(keyword) ||
+                            (pinyin != null && pinyin.contains(keyword)) ||
+                            (initials != null && initials.contains(keyword));
+            boolean usable = !hideUsedUp || item.getUseTime() > 0;
+
+            if (!match || !usable) continue;
+
+            displayItem(item);
+
+            if ("frozen".equals(section)) {
+                frozenHasItem = true;
+            } else if ("fridge".equals(section)) {
+                fridgeHasItem = true;
+            } else if ("dry".equals(section)) {
+                dryHasItem = true;
+            }
+        }
+
+        bigContainerFrozen.setVisibility(frozenHasItem ? View.VISIBLE : View.GONE);
+        bigContainerFridge.setVisibility(fridgeHasItem ? View.VISIBLE : View.GONE);
+        bigContainerDry.setVisibility(dryHasItem ? View.VISIBLE : View.GONE);
+
+    }
+
+    private String toPinyin(String chinese) {
+        if (chinese == null) return "";
+
+        StringBuilder result = new StringBuilder();
+
+        for (int i = 0; i < chinese.length(); i++) {
+            char c = chinese.charAt(i);
+
+            if (isChinese(c)) {
+                String[] pinyinArray = PinyinHelper.toHanyuPinyinStringArray(c);
+                if (pinyinArray != null && pinyinArray.length > 0) {
+                    result.append(pinyinArray[0].replaceAll("\\d", ""));
+                }
+            } else {
+                result.append(c);
+            }
+        }
+
+        return result.toString().toLowerCase();
+    }
+
+    private String toPinyinInitials(String chinese) {
+        if (chinese == null) return "";
+
+        StringBuilder result = new StringBuilder();
+
+        for (int i = 0; i < chinese.length(); i++) {
+            char c = chinese.charAt(i);
+
+            if (isChinese(c)) {
+                String[] pinyinArray = PinyinHelper.toHanyuPinyinStringArray(c);
+                if (pinyinArray != null && pinyinArray.length > 0) {
+                    result.append(pinyinArray[0].charAt(0));
+                }
+            } else {
+                result.append(c);
+            }
+        }
+
+        return result.toString().toLowerCase();
+    }
+
+    private boolean isChinese(char c) {
+        return c >= 0x4E00 && c <= 0x9FFF;
     }
 }

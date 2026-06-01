@@ -72,7 +72,7 @@ public class FridgeAdapter extends RecyclerView.Adapter<FridgeAdapter.FridgeView
         }
 
         // 3. Set Quantity (UseTime)
-        holder.tvUseTime.setText(String.valueOf(item.getUseTime()));
+        holder.etUseTime.setText(String.valueOf(item.getUseTime()));
 
         // 4. Load Image via MediaStore Filename Bridge
         // This converts the filename (e.g., "Milk_123.jpg") stored in item.getImageUri() into a real URI
@@ -89,7 +89,7 @@ public class FridgeAdapter extends RecyclerView.Adapter<FridgeAdapter.FridgeView
         holder.btnPlus.setOnClickListener(v -> {
             int newCount = item.getUseTime() + 1;
             item.setUseTime(newCount);
-            holder.tvUseTime.setText(String.valueOf(newCount));
+            holder.etUseTime.setText(String.valueOf(newCount));
             if (useTimeListener != null) {
                 useTimeListener.onUseTimeChanged(item, newCount);
             }
@@ -100,7 +100,7 @@ public class FridgeAdapter extends RecyclerView.Adapter<FridgeAdapter.FridgeView
             if (item.getUseTime() > 0) {
                 int newCount = item.getUseTime() - 1;
                 item.setUseTime(newCount);
-                holder.tvUseTime.setText(String.valueOf(newCount));
+                holder.etUseTime.setText(String.valueOf(newCount));
                 if (useTimeListener != null) {
                     useTimeListener.onUseTimeChanged(item, newCount);
                 }
@@ -123,7 +123,7 @@ public class FridgeAdapter extends RecyclerView.Adapter<FridgeAdapter.FridgeView
 
     // ViewHolder class to match your item_fridge.xml IDs
     static class FridgeViewHolder extends RecyclerView.ViewHolder {
-        TextView tvName, tvDate, btnMinus, tvUseTime, btnPlus;
+        TextView tvName, tvDate, btnMinus, etUseTime, btnPlus;
         ImageView imgItem;
 
         public FridgeViewHolder(@NonNull View itemView) {
@@ -131,7 +131,7 @@ public class FridgeAdapter extends RecyclerView.Adapter<FridgeAdapter.FridgeView
             tvName = itemView.findViewById(R.id.tvName);
             tvDate = itemView.findViewById(R.id.tvDate);
             btnMinus = itemView.findViewById(R.id.btnMinus);
-            tvUseTime = itemView.findViewById(R.id.tvUseTime);
+            etUseTime = itemView.findViewById(R.id.etUseTime);
             btnPlus = itemView.findViewById(R.id.btnPlus);
             imgItem = itemView.findViewById(R.id.imgItem);
         }

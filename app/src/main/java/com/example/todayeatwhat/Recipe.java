@@ -5,6 +5,7 @@ public class Recipe {
     private String ingredients;
     private String steps;
     private String userId;
+    private String category;
 
     public Recipe() {
         // Firestore 需要空构造函数
@@ -15,6 +16,7 @@ public class Recipe {
         this.ingredients = ingredients;
         this.steps = steps;
         this.userId = userId;
+        this.category = category;
     }
 
     public String getName() {
@@ -29,4 +31,7 @@ public class Recipe {
         return steps;
     }
     public String getUserId() {return userId;}
+    public String getCategories() {
+        return category;
+    }
 }

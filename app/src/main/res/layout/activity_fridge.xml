@@ -6,7 +6,6 @@
     android:background="#F5F5F5">
 
     <ScrollView
-        android:id="@+id/scrollViewContent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginTop="56dp"
@@ -20,7 +19,35 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
+            <!-- SEARCH BAR (modern card style) -->
             <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="3dp"
+                android:layout_marginBottom="10dp">
+
+                <androidx.appcompat.widget.SearchView
+                    android:id="@+id/searchView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:queryHint="Search food, jd, chicken..."
+                    android:iconifiedByDefault="false"/>
+            </androidx.cardview.widget.CardView>
+
+            <TextView
+                android:id="@+id/tv_used_up"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:text="Hide used items"
+                android:textColor="#757575"
+                android:textSize="13sp"
+                android:padding="6dp"
+                android:layout_marginBottom="12dp"/>
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/bigContainerFrozen"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
@@ -47,7 +74,6 @@
                             app:srcCompat="@drawable/ic_frozen" />
 
                         <TextView
-                            android:id="@+id/tvFrozen"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_toEndOf="@id/iconFrozen"
@@ -78,6 +104,7 @@
             </androidx.cardview.widget.CardView>
 
             <androidx.cardview.widget.CardView
+                android:id="@+id/bigContainerRefrigerated"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
@@ -104,7 +131,6 @@
                             android:tint="#0097A7" />
 
                         <TextView
-                            android:id="@+id/tvFridge"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_toEndOf="@id/iconFridge"
@@ -135,6 +161,7 @@
             </androidx.cardview.widget.CardView>
 
             <androidx.cardview.widget.CardView
+                android:id="@+id/bigContainerDry"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
@@ -161,7 +188,6 @@
                             android:tint="#FBC02D" />
 
                         <TextView
-                            android:id="@+id/tvDry"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_toEndOf="@id/iconDry"
@@ -195,7 +221,6 @@
     </ScrollView>
 
     <RelativeLayout
-        android:id="@+id/topBar"
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:background="@color/white"
@@ -212,7 +237,6 @@
             android:contentDescription="Back" />
 
         <TextView
-            android:id="@+id/tv_banner"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:layout_centerInParent="true"
@@ -255,7 +279,6 @@
         android:focusable="true">
 
         <com.github.ybq.android.spinkit.SpinKitView
-            android:id="@+id/loadingSpinner"
             style="@style/SpinKitView.Large.ChasingDots"
             android:layout_width="80dp"
             android:layout_height="80dp"

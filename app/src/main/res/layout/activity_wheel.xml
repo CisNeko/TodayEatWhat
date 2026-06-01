@@ -24,7 +24,6 @@
 
         <!-- 顶部标题，带背景色 -->
         <TextView
-            android:id="@+id/tv_SpinWheel"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:gravity="center"
@@ -48,7 +47,6 @@
 
         <!-- 固定箭头（放在右边中间） -->
         <ImageView
-            android:id="@+id/ivPointer"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_gravity="center_vertical|end"

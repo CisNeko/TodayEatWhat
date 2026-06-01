@@ -1,40 +1,39 @@
 package com.example.todayeatwhat;
 
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.os.Handler;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
+import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-
 public class SplashActivity extends AppCompatActivity {
+
+    private static final long TEXT_DELAY = 500; // delay before text appears
+    private static final long SPLASH_DURATION = 3000; // total splash duration
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_splash);
 
-        SharedPreferences prefs = getSharedPreferences("user_session", MODE_PRIVATE);
-        boolean isGuest = prefs.getBoolean("isGuest", false);
-        String uid = prefs.getString("uid", null);
+        ImageView logo = findViewById(R.id.imgLogo);
+        TextView flyText = findViewById(R.id.tvFlyText);
 
-        FirebaseUser firebaseUser = FirebaseAuth.getInstance().getCurrentUser();
+        // Delay before showing text
+        new Handler().postDelayed(() -> {
+            flyText.setVisibility(TextView.VISIBLE);
+            Animation scaleAnim = AnimationUtils.loadAnimation(SplashActivity.this, R.anim.scale_up);
+            flyText.startAnimation(scaleAnim);
+        }, TEXT_DELAY);
 
-        Intent intent;
-
-        if (isGuest) {
-            // ✅ Guest 用户直接进入主界面
-            intent = new Intent(this, MainActivity.class);
-        } else if (firebaseUser != null && uid != null) {
-            // ✅ 已登录用户（Firebase 已初始化）
-            intent = new Intent(this, MainActivity.class);
-        } else {
-            // ❌ 未登录用户
-            intent = new Intent(this, LoginActivity.class);
-        }
-
-        startActivity(intent);
-        finish();
+        // Move to MainActivity after splash
+        new Handler().postDelayed(() -> {
+            startActivity(new Intent(SplashActivity.this, MainActivity.class));
+            finish();
+        }, SPLASH_DURATION);
     }
 }

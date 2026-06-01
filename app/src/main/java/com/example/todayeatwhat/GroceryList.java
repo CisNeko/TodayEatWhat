@@ -103,7 +103,7 @@ public class GroceryList extends AppCompatActivity {
                         if (items != null) {
                             for (Map<String, Object> item : items) {
                                 String name = (String) item.get("name");
-                                boolean checked = (Boolean) item.get("checked");
+                                boolean checked = item.get("checked") != null && (Boolean) item.get("checked");
                                 addItemToUI(name, checked, false);
                             }
                             sortList();
@@ -126,12 +126,16 @@ public class GroceryList extends AppCompatActivity {
             Toast.makeText(this, "Please enter an item", Toast.LENGTH_SHORT).show();
             return;
         }
+        for (RowItem item : itemRows) {
+            String existing = (String) item.checkBox.getTag();
+            if (existing.equalsIgnoreCase(text)) {
+                Toast.makeText(this, "Item already exists", Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
 
         addItemToUI(text, false, true);
         etNewItem.setText("");
-
-        InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
-        if (imm != null) imm.showSoftInput(etNewItem, InputMethodManager.SHOW_IMPLICIT);
     }
 
     // --------------------------------------------------

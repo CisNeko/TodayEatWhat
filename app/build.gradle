@@ -18,8 +18,12 @@ android {
         applicationId "com.example.todayeatwhat"
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 5
+        versionName "1.4"
+
+        // if update change
+        // versionCode 2
+        // versionName "1.1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -36,7 +40,7 @@ android {
     }
 
     buildFeatures {
-
+        buildConfig true
         viewBinding true
 
     }
@@ -44,6 +48,7 @@ android {
 
 dependencies {
 
+    implementation 'com.google.firebase:firebase-config:21.6.0'
     implementation 'com.google.firebase:firebase-storage:20.0.1'
     // Import the Firebase BoM
     implementation platform('com.google.firebase:firebase-bom:33.2.0')
@@ -99,6 +104,13 @@ dependencies {
     testImplementation "junit:junit:4.13.2"
     androidTestImplementation "androidx.test.ext:junit:1.1.5"
     androidTestImplementation "androidx.test.espresso:espresso-core:3.5.1"
+
+    //market graft
+    implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
+    implementation 'com.belerweb:pinyin4j:2.5.0'
+
+
+
 
 
 }

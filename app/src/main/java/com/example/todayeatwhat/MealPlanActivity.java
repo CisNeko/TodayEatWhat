@@ -4,11 +4,16 @@ import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.PopupWindow;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -16,12 +21,14 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.bumptech.glide.Glide;
+import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 public class MealPlanActivity extends AppCompatActivity {
@@ -33,9 +40,9 @@ public class MealPlanActivity extends AppCompatActivity {
     private final Map<String, Map<String, String>> mealPlan = new HashMap<>();
     private final List<RecipeModel> recipes = new ArrayList<>();
     private final List<String> days = Arrays.asList("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday");
-
     private final Map<String, TextView> dayTextViews = new HashMap<>();
     private final Map<String, ImageView> dayImageViews = new HashMap<>();
+    private int refreshCounter = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,10 +80,33 @@ public class MealPlanActivity extends AppCompatActivity {
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
 
         ImageButton btnRefresh = findViewById(R.id.btnRefreshPlan);
-        btnRefresh.setOnClickListener(v -> generateRandomMealPlan(false));
+        btnRefresh.setOnClickListener(v -> {
+
+            refreshCounter++;
+            Log.d("REFRESH_COUNTER", "count = " + refreshCounter);
+
+            generateRandomMealPlan(false);
+
+            if (refreshCounter > 5) {
+                showRefreshHint(v);
+
+            }
+        });
         btnRefresh.setOnLongClickListener(v -> {
             generateRandomMealPlan(true);
             return true;
+        });
+
+        ImageButton btnCalendar = findViewById(R.id.btnCalendar);
+
+        btnCalendar.setOnClickListener(v -> {
+
+            Intent intent =
+                    new Intent(
+                            MealPlanActivity.this,
+                            CalendarActivity.class);
+
+            startActivity(intent);
         });
     }
 
@@ -134,23 +164,58 @@ public class MealPlanActivity extends AppCompatActivity {
                 .whereEqualTo("userId", currentUser.getUid())
                 .get()
                 .addOnSuccessListener(snapshot -> {
-                    Set<String> fridgeItems = new HashSet<>();
-                    snapshot.forEach(doc -> {
-                        if (doc.getLong("useTime") != null && doc.getLong("useTime") > 0) {
-                            fridgeItems.add(doc.getString("name").trim().toLowerCase());
-                        }
-                    });
 
-                    List<RecipeModel> validRecipes = new ArrayList<>();
-                    for (RecipeModel r : recipes) {
-                        if (r.getIngredients() == null || fridgeItems.containsAll(cleanList(r.getIngredients()))) {
-                            validRecipes.add(r);
+                    // 1️⃣ Load fridge items with remaining useTime
+                    Map<String, Integer> fridgeCounts = new HashMap<>();
+                    for (QueryDocumentSnapshot doc : snapshot) {
+                        String name = doc.getString("name").trim().toLowerCase();
+                        Long useTime = doc.getLong("useTime"); // number of times item can be used
+                        if (useTime != null && useTime > 0) {
+                            fridgeCounts.put(name, useTime.intValue());
                         }
                     }
-                    processRandomization(validRecipes);
+
+                    // 2️⃣ Randomly assign meals for the week
+                    Random r = new Random();
+                    Map<String, Integer> tempFridge = new HashMap<>(fridgeCounts); // temp copy for this plan
+
+                    for (String day : days) {
+                        List<RecipeModel> validRecipes = new ArrayList<>();
+
+                        for (RecipeModel recipe : recipes) {
+                            if (recipe.getIngredients() == null) continue;
+                            boolean canCook = true;
+                            Map<String, Integer> required = new HashMap<>();
+
+                            for (String ing : cleanList(recipe.getIngredients())) {
+                                int available = tempFridge.getOrDefault(ing, 0);
+                                required.put(ing, required.getOrDefault(ing, 0) + 1);
+                                if (available < required.get(ing)) {
+                                    canCook = false;
+                                    break;
+                                }
+                            }
+
+                            if (canCook) validRecipes.add(recipe);
+                        }
+
+                        if (!validRecipes.isEmpty()) {
+                            RecipeModel selected = validRecipes.get(r.nextInt(validRecipes.size()));
+                            mealPlan.put(day, toSaveMap(selected.getId(), selected.getName(), selected.getImageUrl()));
+
+                            // Deduct useTime for used ingredients
+                            for (String ing : cleanList(selected.getIngredients())) {
+                                tempFridge.put(ing, tempFridge.get(ing) - 1);
+                            }
+                        } else {
+                            mealPlan.put(day, toSaveMap("", "-", ""));
+                        }
+                    }
+
+                    saveMealPlan();
+                    refreshUI();
                 });
     }
-
     private List<String> cleanList(List<String> list) {
         List<String> cleaned = new ArrayList<>();
         for (String s : list) cleaned.add(s.trim().toLowerCase());
@@ -241,5 +306,40 @@ public class MealPlanActivity extends AppCompatActivity {
         if (cal.getTimeInMillis() < System.currentTimeMillis()) cal.add(Calendar.DAY_OF_MONTH, 1);
 
         am.setRepeating(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), AlarmManager.INTERVAL_DAY, pi);
+    }
+
+    private void showRefreshHint(View anchor) {
+        TextView tooltip = new TextView(this);
+        tooltip.setText("Long click can refresh based on the ingredients from your fridge");
+        tooltip.setTextColor(Color.BLACK);
+        tooltip.setPadding(24, 16, 24, 16);
+        tooltip.setBackgroundResource(R.drawable.bg_chat_bubble_user);
+
+        PopupWindow popupWindow = new PopupWindow(
+                tooltip,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                true
+        );
+
+        popupWindow.setElevation(10f);
+        popupWindow.setOutsideTouchable(false);
+
+        popupWindow.showAsDropDown(anchor, 20, -10);
+
+        // After 2s → allow outside touch to dismiss
+        new android.os.Handler().postDelayed(() -> {
+            if (popupWindow.isShowing()) {
+                popupWindow.setOutsideTouchable(true);
+            }
+        }, 2000);
+
+        // auto dismiss after 3 seconds
+        new android.os.Handler().postDelayed(() -> {
+            if (popupWindow.isShowing()) {
+                popupWindow.dismiss();
+                refreshCounter = 0; // reset after showing
+            }
+        }, 3000);
     }
 }

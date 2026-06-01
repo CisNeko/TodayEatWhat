@@ -60,15 +60,16 @@
             android:textColor="#00796B"
             android:background="?attr/selectableItemBackgroundBorderless"/>
 
-        <TextView
-            android:id="@+id/tvUseTime"
+        <EditText
+            android:id="@+id/etUseTime"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="0"
             android:textSize="16sp"
             android:textStyle="bold"
             android:textColor="#00796B"
-            android:paddingHorizontal="8dp" />
+            android:paddingHorizontal="8dp"
+            android:background="@android:color/transparent"/>
 
         <TextView
             android:id="@+id/btnPlus"

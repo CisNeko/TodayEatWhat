@@ -3,17 +3,26 @@
     <string name="app_name">TodayEatWhat</string>
 
     <!-- MainActivity -->
-    <string name="main_name">🍳 Recipe Helper</string>
-    <string name="notice_not_logged_in">❌ Not logged in, unable to fetch fridge info</string>
+    <string name="notice_first_login">📢 Welcome to the TodayEatWhat app! Here you can view, add recipes, and create weekly meal plans~</string>
     <string name="notice_expiring">The following items are about to expire, please use soon: </string>
     <string name="notice_fresh">✅ All your fridge items are still fresh~</string>
 
     <string name="view_recipe">View Recipe</string>
     <string name="add_recipe">Add Recipe</string>
+    <string name="edit_recipe">Edit Recipe</string>
     <string name="meal_plan">Meal Plan</string>
     <string name="spin_wheel">Lucky Wheel</string>
 
+    <string name="update_available">Update Available</string>
+    <string name="update_message">A new version is available with improvements and bug fixes.</string>
+    <string name="update_now">Update Now</string>
+    <string name="ask_me_later">Ask Me Later</string>
+    <string name="dont_ask_today">Dont Ask Today</string>
+    <string name="version">Version</string>
+
+
     <!-- Recipe -->
+    <string name="recipe_details">Recipe Details</string>
     <string name="tv_no_ingredients">No Ingredients Found</string>
     <string name="tv_no_recipe">No Recipe Found</string>
     <string name="tv_delete_recipe">Delete Recipe</string>
@@ -23,10 +32,21 @@
     <string name="enter_steps">Please steps</string>
     <string name="recipe_saved">Recipe saved</string>
     <string name="recipe_pic">Choose Picture</string>
+    <string name="meal_categories">Meal Categories (Select all that apply)</string>
+    <string name="cb_breakfast">Breakfast</string>
+    <string name="cb_lunch">Lunch</string>
+    <string name="cb_dinner">Dinner</string>
     <string name="bt_cook">Cook</string>
 
+    <string name="totalCooked">Total Cooked: %1$d</string>
+    <string name="never_cooked">Not cooked via schedule assistant yet.</string>
+    <string name="failedLoad">Failed to load</string>
+
+
     <string name="item_not_found">Item Not Found</string>
-    <string name="no_ingredient_in_fridge">No %1$s in fridge. Do you want to add it?</string>
+    <string name="no_ingredient_add_to_list">No enough %1$s use in fridge. Do you want to add to grocery list?</string>
+
+
 
 
     <!-- Fridge -->
@@ -34,24 +54,41 @@
     <string name="item_frozen">Frozen</string>
     <string name="item_refrigerated">Refrigerated</string>
     <string name="item_dry">Dry</string>
-    <string name="item_needBuy">Grocery List</string>
+
+    <string name="show_all_item">Show All Item</string>
+    <string name="hide_used_up_item">Hide Used Up Item</string>
 
     <string name="item_chg">Edit</string>
     <string name="item_delete">Delete</string>
-    <string name="item_buy">Buy</string>
     <string name="item_need_buy">Need Buy</string>
-    <string name="item_usedUp">UsedUp</string>
 
     <string name="item_add">Add Ingredients</string>
     <string name="item_edit">Edit Ingredients</string>
     <string name="item_name">Ingredients: </string>
-    <string name="item_price">Price (Optional): </string>
     <string name="item_bbd">Best Before Date: </string>
     <string name="item_purchase">Date Purchase:</string>
     <string name="item_image">Select ingredient picture</string>
     <string name="item_section">Store At: </string>
 
     <string name="grocery_list">Grocery List</string>
+
+    <!-- Grocery Price History  -->
+    <string name="monthly_overview">Monthly Overview</string>
+    <string name="spending_trend">Spending Trend</string>
+    <string name="filter_categories">Filter Categories</string>
+    <string name="all">All</string>
+    <string name="January">January</string>
+    <string name="February">February</string>
+    <string name="March">March</string>
+    <string name="April">April</string>
+    <string name="May">May</string>
+    <string name="June">June</string>
+    <string name="July">July</string>
+    <string name="August">August</string>
+    <string name="September">September</string>
+    <string name="October">October</string>
+    <string name="November">November</string>
+    <string name="December">December</string>
 
     <!-- Meal Plan -->
     <string name="meal_plan_name">Weekly Plan</string>
@@ -63,11 +100,19 @@
     <string name="Saturday">Saturday</string>
     <string name="Sunday">Sunday</string>
 
+    <string name="shortMonday">Mon</string>
+    <string name="shortTuesday">Tue</string>
+    <string name="shortWednesday">Wed</string>
+    <string name="shortThursday">Thu</string>
+    <string name="shortFriday">Fri</string>
+    <string name="shortSaturday">Sat</string>
+    <string name="shortSunday">Sun</string>
+
+    <string name="dailyMealOverview">Daily Meal Overview</string>
     <string name="tv_choose_a_day">Choose a day to Cook</string>
     <string name="manual_input">Input Myself</string>
-    <string name="manual_plan">Customized Menu</string>
-    <string name="meal_plan_update_success">Update Successfully!</string>
-    <string name="meal_plan_update_failed">Update Failed: %1$s</string>
+    <string name="manual_plan">Select Recipe</string>
+
 
     <!-- Spin Wheel -->
     <string name="wheel_name">Spin Lucky Wheel</string>
@@ -93,7 +138,10 @@
     <string name="logout">🚪 Logout</string>
 
     <string name="password_reset_sent">Reset email sent to %1$s</string>
-    <string name="password_reset_failed">Password reset failed: %1$s</string>
+
+    <!-- Chat -->
+    <string name="tv_input">Type a message</string>
+    <string name="chat_title">Chat Your Experience</string>
 
     <!-- Login -->
     <string name="login_name">🍳 Login / Register</string>
@@ -113,29 +161,22 @@
     <string name="guest_login">Continue As Guest</string>
 
     <!-- General -->
-    <string name="bt_next">Next</string>
     <string name="bt_yes">Yes</string>
     <string name="bt_no">No</string>
     <string name="bt_confirm">OK</string>
     <string name="bt_save">Save</string>
-    <string name="bt_add">Add</string>
     <string name="bt_edit">Edit</string>
     <string name="bt_renew">Renew</string>
-    <string name="bt_delete">Delete</string>
     <string name="bt_cancel">Cancel</string>
-    <string name="bt_back">Back</string>
-    <string name="please_login_first">Please log in</string>
+    <string name="please_login_first">Please log in  first</string>
     <string name="recipe">Recipe</string>
     <string name="ingredients">Ingredients</string>
     <string name="step">Steps</string>
+    <string name="cookHistory">Cook History</string>
 
-    <string name="save_success">Save Success</string>
     <string name="delete_success">Deleted</string>
 
     <string name="save_failed">Save failed: %1$s</string>
-    <string name="load_failed">Load Failed: %1$s</string>
-    <string name="search_failed">Search Failed: %1$s</string>
-    <string name="delete_failed">Delete Failed: %1$s</string>
 
 
 </resources>

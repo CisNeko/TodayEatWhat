@@ -3,17 +3,25 @@
     <string name="app_name">今天吃什么</string>
 
     <!-- MainActivity -->
-    <string name="main_name">🍳 食谱助手</string>
-    <string name="notice_not_logged_in">❌ 未登录，无法获取冰箱信息</string>
+    <string name="notice_first_login">📢 欢迎使用食谱助手！在这里你可以查看、添加食谱并制定一周餐单～</string>
     <string name="notice_expiring">以下食材快过期了，请尽快使用: </string>
     <string name="notice_fresh">✅ 冰箱里的食材都很新鲜~</string>
 
     <string name="view_recipe">查看食谱</string>
     <string name="add_recipe">添加食谱</string>
+    <string name="edit_recipe">更新食谱</string>
     <string name="meal_plan">一周餐单</string>
     <string name="spin_wheel">幸运转盘</string>
 
+    <string name="update_available">有新版本更新</string>
+    <string name="update_message">发现新版本，包含性能优化与问题修复。</string>
+    <string name="update_now">立即更新</string>
+    <string name="ask_me_later">稍后提醒我</string>
+    <string name="dont_ask_today">今天不再提醒</string>
+    <string name="version">版本</string>
+
     <!-- Recipe -->
+    <string name="recipe_details">食谱信息</string>
     <string name="tv_no_ingredients">无食材信息</string>
     <string name="tv_no_recipe">无食谱信息</string>
     <string name="tv_delete_recipe">删除食谱</string>
@@ -23,10 +31,17 @@
     <string name="enter_steps">请输入制作步骤</string>
     <string name="recipe_saved">食谱已保存</string>
     <string name="recipe_pic">选择图片</string>
+    <string name="meal_categories">餐食类别（可多选）</string>
+    <string name="cb_breakfast">早餐</string>
+    <string name="cb_lunch">午餐</string>
+    <string name="cb_dinner">晚餐</string>
     <string name="bt_cook">我要煮</string>
+    <string name="totalCooked">烹饪次数: %1$d</string>
+    <string name="never_cooked">尚未烹饪过</string>
+    <string name="failedLoad">加载失败</string>
 
     <string name="item_not_found">找不到食材</string>
-    <string name="no_ingredient_in_fridge">冰箱里没有 %1$s。要加入冰箱吗?</string>
+    <string name="no_ingredient_add_to_list">冰箱里没有足够的 %1$s 可用。要加入购物清单吗？</string>
 
 
     <!-- Fridge -->
@@ -34,18 +49,17 @@
     <string name="item_frozen">冷冻层</string>
     <string name="item_refrigerated">冷藏层</string>
     <string name="item_dry">干燥层</string>
-    <string name="item_needBuy">需买清单</string>
+
+    <string name="show_all_item">显示全部食材</string>
+    <string name="hide_used_up_item">隐藏用完食材</string>
 
     <string name="item_chg">修改</string>
     <string name="item_delete">删除</string>
-    <string name="item_buy">已买</string>
     <string name="item_need_buy">需买</string>
-    <string name="item_usedUp">用完</string>
 
     <string name="item_add">添加食材</string>
     <string name="item_edit">修改食材</string>
     <string name="item_name">食材名称</string>
-    <string name="item_price">价格 (可选)</string>
     <string name="item_bbd">保质期: </string>
     <string name="item_purchase">购买日期</string>
     <string name="item_image">选择食材照片</string>
@@ -63,11 +77,19 @@
     <string name="Saturday">星期六</string>
     <string name="Sunday">星期日</string>
 
+    <string name="shortMonday">一</string>
+    <string name="shortTuesday">二</string>
+    <string name="shortWednesday">三</string>
+    <string name="shortThursday">四</string>
+    <string name="shortFriday">五</string>
+    <string name="shortSaturday">六</string>
+    <string name="shortSunday">日</string>
+
+    <string name="dailyMealOverview">每日膳食概览</string>
     <string name="tv_choose_a_day">选择一天来安排这道菜</string>
     <string name="manual_input">手动输入</string>
-    <string name="manual_plan">自定义餐单</string>
-    <string name="meal_plan_update_success">每周餐单已自动刷新</string>
-    <string name="meal_plan_update_failed">餐单刷新失败: %1$s</string>
+    <string name="manual_plan">选择食谱</string>
+
 
     <!-- Spin Wheel -->
     <string name="wheel_name">幸运大转盘</string>
@@ -91,7 +113,6 @@
     <string name="chg_pass">🔑 修改密码</string>
     <string name="logout">🚪 退出登录</string>
     <string name="password_reset_sent">重置邮件已发送至: %1$s</string>
-    <string name="password_reset_failed">重置密码失败: %1$s</string>
     user_email_not_found
 
     <!-- Login -->
@@ -113,31 +134,44 @@
 
 
     <!-- General -->
-    <string name="bt_next">下一步</string>
     <string name="bt_yes">是</string>
     <string name="bt_no">否</string>
     <string name="bt_confirm">确定</string>
     <string name="bt_save">保存</string>
-    <string name="bt_add">添加</string>
     <string name="bt_edit">更改</string>
     <string name="bt_renew">更新</string>
-    <string name="bt_delete">删除</string>
     <string name="bt_cancel">取消</string>
-    <string name="bt_back">返回</string>
 
     <string name="please_login_first">请先登录</string>
     <string name="recipe">食谱</string>
     <string name="ingredients">食材</string>
     <string name="step">步骤</string>
+    <string name="cookHistory">烹饪历史</string>
 
-    <string name="save_success">保存成功</string>
     <string name="delete_success">删除成功</string>
 
     <string name="save_failed">保存失败: %1$s</string>
-    <string name="load_failed">加载失败: %1$s</string>
-    <string name="search_failed">查询失败: %1$s</string>
-    <string name="delete_failed">删除失败: %1$s</string>
     <string name="username_label">用户：</string>
+    <string name="tv_input">输入信息</string>
+    <string name="chat_title">说出您的使用体验</string>
+
+
+    <string name="monthly_overview">月度概览</string>
+    <string name="spending_trend">消费趋势</string>
+    <string name="filter_categories">筛选类别</string>
+    <string name="January">一月</string>
+    <string name="February">二月</string>
+    <string name="March">三月</string>
+    <string name="April">四月</string>
+    <string name="May">五月</string>
+    <string name="June">六月</string>
+    <string name="July">七月</string>
+    <string name="August">八月</string>
+    <string name="September">九月</string>
+    <string name="October">十月</string>
+    <string name="November">十一月</string>
+    <string name="December">十二月</string>
+    <string name="all">全部</string>
 
 
 </resources>

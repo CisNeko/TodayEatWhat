@@ -52,11 +52,20 @@
                 android:contentDescription="刷新餐单"
                 android:src="@drawable/ic_refresh" />
 
+            <ImageButton
+                android:id="@+id/btnCalendar"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_calendar"
+                android:contentDescription="Calendar"/>
+
         </RelativeLayout>
 
         <!-- Monday -->
         <androidx.cardview.widget.CardView
-            android:id="@+id/cardMonday"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
@@ -86,7 +95,6 @@
                     android:layout_height="wrap_content">
 
                     <TextView
-                        android:id="@+id/tvMonday"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/Monday"
@@ -110,7 +118,6 @@
 
         <!-- Tuesday -->
         <androidx.cardview.widget.CardView
-            android:id="@+id/cardTuesday"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
@@ -139,7 +146,6 @@
                     android:layout_height="wrap_content">
 
                     <TextView
-                        android:id="@+id/tvTuesday"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/Tuesday"
@@ -161,7 +167,6 @@
 
         <!-- Wednesday -->
         <androidx.cardview.widget.CardView
-            android:id="@+id/cardWednesday"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
@@ -191,7 +196,6 @@
                     android:layout_height="wrap_content">
 
                     <TextView
-                        android:id="@+id/tvWednesday"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/Wednesday"
@@ -213,7 +217,6 @@
 
         <!-- Thurday -->
         <androidx.cardview.widget.CardView
-            android:id="@+id/cardThursday"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
@@ -243,7 +246,6 @@
                     android:layout_height="wrap_content">
 
                     <TextView
-                        android:id="@+id/tvThursday"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/Thursday"
@@ -265,7 +267,6 @@
 
         <!-- Friday -->
         <androidx.cardview.widget.CardView
-            android:id="@+id/cardFriday"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
@@ -295,7 +296,6 @@
                     android:layout_height="wrap_content">
 
                     <TextView
-                        android:id="@+id/tvFriday"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/Friday"
@@ -317,7 +317,6 @@
 
         <!-- Saturday -->
         <androidx.cardview.widget.CardView
-            android:id="@+id/cardSaturday"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
@@ -347,7 +346,6 @@
                     android:layout_height="wrap_content">
 
                     <TextView
-                        android:id="@+id/tvSaturday"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/Saturday"
@@ -369,7 +367,6 @@
 
         <!-- Sunday -->
         <androidx.cardview.widget.CardView
-            android:id="@+id/cardSunday"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
@@ -399,7 +396,6 @@
                     android:layout_height="wrap_content">
 
                     <TextView
-                        android:id="@+id/tvSunday"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/Sunday"

@@ -2,83 +2,104 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="#F5F5F5">
 
     <LinearLayout
-        android:id="@+id/layoutRoot"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="16dp"
-        android:background="#F5F5F5">
+        android:padding="16dp">
 
         <!-- 🔹 Header Bar -->
-        <RelativeLayout
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:background="@color/white"
-            android:paddingHorizontal="8dp"
-            android:elevation="4dp"
-            android:layout_marginBottom="20dp">
+            app:cardCornerRadius="12dp"
+            app:cardElevation="4dp"
+            android:layout_marginBottom="16dp">
 
-            <ImageButton
-                android:id="@+id/btnBack"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_back"
-                android:contentDescription="Back" />
-
-            <TextView
-                android:id="@+id/tv_banner"
-                android:layout_width="wrap_content"
+            <RelativeLayout
+                android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_centerInParent="true"
-                android:gravity="center"
-                android:text="@string/grocery_list"
-                android:textColor="#212121"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-        </RelativeLayout>
+                android:paddingHorizontal="12dp">
+
+                <ImageButton
+                    android:id="@+id/btnBack"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_back"
+                    android:contentDescription="Back"
+                    android:layout_centerVertical="true" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_centerInParent="true"
+                    android:gravity="center"
+                    android:text="@string/grocery_list"
+                    android:textColor="#212121"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+            </RelativeLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- 🔹 List area with input -->
-        <ScrollView
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:background="@color/white"
-            android:elevation="4dp"
-            android:layout_marginBottom="20dp"
-            android:paddingHorizontal="8dp"
-            android:paddingTop="12dp">
+            app:cardCornerRadius="16dp"
+            app:cardElevation="6dp"
+            android:padding="16dp"
+            android:layout_marginBottom="16dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:orientation="vertical">
 
-                <!-- 🔹 Input -->
-                <EditText
-                    android:id="@+id/etNewItem"
+                <!-- 🔹 Input field -->
+                <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Type here and press Enter"
-                    android:imeOptions="actionDone"
-                    android:singleLine="true"
-                    android:inputType="text"
-                    android:layout_marginBottom="12dp"/>
+                    android:hint="Add a grocery item"
+                    app:boxBackgroundMode="outline"
+                    app:boxCornerRadiusTopStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusBottomEnd="12dp"
+                    app:startIconDrawable="@android:drawable/ic_input_add"
+                    android:layout_marginBottom="12dp">
 
-                <!-- 🔹 Grocery list items go here -->
-                <LinearLayout
-                    android:id="@+id/listContainer"
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etNewItem"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:imeOptions="actionDone"
+                        android:inputType="text"/>
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- 🔹 Grocery list container (scrollable) -->
+                <androidx.core.widget.NestedScrollView
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical" />
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:fillViewport="true">
+
+                    <LinearLayout
+                        android:id="@+id/listContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                </androidx.core.widget.NestedScrollView>
             </LinearLayout>
-        </ScrollView>
+        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 
-    <!-- 🔹 Loading Spinner -->
+    <!-- 🔹 Loading Overlay -->
     <FrameLayout
         android:id="@+id/loadingOverlay"
         android:layout_width="match_parent"
@@ -89,12 +110,10 @@
         android:focusable="true">
 
         <com.github.ybq.android.spinkit.SpinKitView
-            android:id="@+id/loadingSpinner"
             style="@style/SpinKitView.Large.ChasingDots"
             android:layout_width="80dp"
             android:layout_height="80dp"
             android:layout_gravity="center"
             app:SpinKit_Color="@color/white" />
     </FrameLayout>
-
 </FrameLayout>
